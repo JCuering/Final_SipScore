@@ -1,0 +1,207 @@
+/* style.css - shared design for all CafeRate pages
+   Theme: coffee brown and beige.
+   To change the colors later, edit the values in :root below. */
+
+:root {
+    --brown:        #6B4226;   /* main brand color: nav bar, buttons */
+    --brown-dark:   #4E2E19;   /* button hover */
+    --beige-bg:     #F5EFE6;   /* page background */
+    --beige-card:   #FFFDF9;   /* cards and inputs */
+    --beige-tint:   #EFE3D2;   /* soft highlight (hover, notices) */
+    --line:         #E3D6C4;   /* card borders */
+    --line-soft:    #EFE5D6;   /* thin row dividers */
+    --input-line:   #CDBBA3;   /* input borders */
+    --text:         #2E2118;   /* main text */
+    --text-muted:   #6B5A4A;   /* secondary text */
+    --nav-link:     #F0E4D3;   /* menu links on the brown bar */
+    --star:         #B45309;   /* ratings */
+    --danger:       #A32020;
+    --danger-bg:    #FBEAEA;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--beige-bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--brown);
+    color: #fff;
+    padding: 0 32px;
+    min-height: 64px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.nav .brand { font-size: 22px; font-weight: 800; color: #fff; text-decoration: none; }
+.nav a.link { color: var(--nav-link); text-decoration: none; font-weight: 600; margin-left: 24px; }
+.nav a.link:hover { color: #fff; }
+
+.container { max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+
+h1 { margin: 0 0 6px; font-size: 30px; }
+.sub { color: var(--text-muted); margin: 0 0 24px; }
+
+.card {
+    background: var(--beige-card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+}
+.card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+.card h2 { margin: 0; font-size: 21px; }
+.meta { color: var(--text-muted); font-size: 14px; margin: 2px 0; }
+.score { font-weight: 800; color: var(--star); font-size: 18px; }
+.muted { color: var(--text-muted); font-weight: 600; font-size: 14px; }
+
+.items { margin-top: 14px; border-top: 1px solid var(--line); }
+.item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line-soft);
+}
+.item:last-child { border-bottom: none; }
+
+.btn {
+    display: inline-block;
+    background: var(--brown);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+.btn:hover { background: var(--brown-dark); }
+.btn.outline {
+    background: var(--beige-card);
+    color: var(--brown);
+    border: 1.5px solid var(--brown);
+    padding: 8px 16px;
+}
+.btn.outline:hover { background: var(--beige-tint); }
+
+label { display: block; font-weight: 600; font-size: 14px; color: var(--text-muted); margin: 16px 0 6px; }
+select, textarea, input[type="text"], input[type="password"], input[type="email"], input[type="number"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 11px 12px;
+    border: 1px solid var(--input-line);
+    border-radius: 8px;
+    background: var(--beige-card);
+    color: var(--text);
+}
+select:focus, textarea:focus, input:focus {
+    outline: 2px solid var(--brown);
+    outline-offset: 1px;
+}
+
+.notice {
+    background: var(--beige-tint);
+    border: 1px solid var(--brown);
+    color: var(--brown-dark);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+.notice.error { background: var(--danger-bg); border-color: var(--danger); color: #7A1616; }
+
+form .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Login and register pages */
+.auth { max-width: 440px; margin: 40px auto; }
+.auth h1 { font-size: 26px; }
+.auth .btn { width: 100%; margin-top: 22px; }
+.auth .switch { margin: 18px 0 0; text-align: center; font-size: 14px; color: var(--text-muted); }
+.auth .switch a { color: var(--brown); font-weight: 700; }
+
+/* Grid view (used by the All ratings and Cafes pages) */
+.container.wide { max-width: 1200px; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+.grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
+/* keeps the "Rate this cafe" button at the bottom of every card */
+.grid .card .rate-link { margin: auto 0 0; padding-top: 16px; }
+
+/* Filter bar (All ratings page) */
+.filters {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+.filters label { margin: 0 0 6px; }
+.filters .search-field { grid-column: span 3; }
+.filter-buttons { display: flex; gap: 10px; grid-column: span 3; }
+.filter-buttons .btn { padding: 11px 18px; height: 45px; display: inline-flex; align-items: center; }
+@media (max-width: 1100px) {
+    .filters { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    .filters .search-field, .filter-buttons { grid-column: auto; }
+}
+
+/* The title, filters and count stay under the menu bar while you scroll */
+.count { margin: 0 0 16px; }
+.sticky-head {
+    position: sticky;
+    top: 64px;                       /* height of the menu bar */
+    z-index: 10;
+    background: var(--beige-bg);
+    padding: 12px 0 4px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 12px -10px rgba(78, 46, 25, 0.35);
+}
+/* a tighter version while it is pinned, so the ratings still get most of the screen */
+.sticky-head h1 { font-size: 24px; margin: 0 0 2px; }
+.sticky-head .sub { font-size: 14px; margin: 0 0 10px; }
+.sticky-head .card { margin-bottom: 8px; padding: 14px 18px; }
+.sticky-head .count { margin: 0 0 6px; }
+/* On phones and short screens the block is too tall to keep pinned */
+@media (max-width: 700px), (max-height: 700px) {
+    .sticky-head { position: static; box-shadow: none; }
+}
+
+/* Card header: score stays top-right, the "(coffee at ...)" note sits under the title */
+.card-head { flex-wrap: nowrap; align-items: flex-start; }
+.card-head h2 { flex: 1; min-width: 0; }
+.card-head .score { flex: none; white-space: nowrap; }
+.card h2 .muted { display: block; margin-top: 2px; font-weight: 600; }
+
+/* Admin pages */
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.table-wrap { overflow-x: auto; padding: 8px 12px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; font-size: 13px; color: var(--text-muted); padding: 12px 10px; border-bottom: 2px solid var(--line); }
+.table td { padding: 12px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.small { padding: 6px 14px; font-size: 14px; }
+.btn.danger { background: var(--beige-card); color: var(--danger); border: 1.5px solid var(--danger); }
+.btn.danger:hover { background: var(--danger-bg); }
