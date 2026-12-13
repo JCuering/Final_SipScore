@@ -5,11 +5,11 @@ require_admin();
 
 $id      = (int) ($_GET["id"] ?? $_POST["cafeID"] ?? 0);
 $editing = false;
-$cafe    = ["cafeName" => "", "address" => "", "city" => "", "ownerID" => null];
+$cafe    = ["cafeName" => "", "address" => "", "city" => "", "locationLink" => "", "ownerID" => null];
 
 // Editing? Load the existing cafe first
 if ($id > 0) {
-    $stmt = $pdo->prepare("SELECT cafeID, cafeName, address, city, ownerID FROM cafes WHERE cafeID = ?");
+    $stmt = $pdo->prepare("SELECT cafeID, cafeName, address, city, locationLink, ownerID FROM cafes WHERE cafeID = ?");
     $stmt->execute([$id]);
     $found = $stmt->fetch();
 
@@ -29,12 +29,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $cafe["cafeName"] = trim($_POST["cafeName"] ?? "");
     $cafe["address"]  = trim($_POST["address"] ?? "");
     $cafe["city"]     = trim($_POST["city"] ?? "");
+    $cafe["locationLink"] = trim($_POST["locationLink"] ?? "");
     $cafe["ownerID"]  = ($_POST["ownerID"] ?? "") === "" ? null : (int) $_POST["ownerID"];
 
     if ($cafe["cafeName"] === "") {
         $error = "Cafe name is required.";
     } elseif (strlen($cafe["cafeName"]) > 200 || strlen($cafe["address"]) > 200 || strlen($cafe["city"]) > 200) {
         $error = "Name, address and city must each be 200 characters or fewer.";
+    } elseif ($cafe["locationLink"] !== "" &&
+              (!preg_match('#^https?://#i', $cafe["locationLink"]) || strlen($cafe["locationLink"]) > 500)) {
+        $error = "Location link must start with http:// or https:// (500 characters max).";
     } else {
         // Make sure the chosen owner really exists
         if ($cafe["ownerID"] !== null) {
@@ -49,16 +53,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($editing) {
                 // UPDATE
                 $stmt = $pdo->prepare(
-                    "UPDATE cafes SET cafeName = ?, address = ?, city = ?, ownerID = ? WHERE cafeID = ?"
+                    "UPDATE cafes SET cafeName = ?, address = ?, city = ?, locationLink = ?, ownerID = ? WHERE cafeID = ?"
                 );
-                $stmt->execute([$cafe["cafeName"], $cafe["address"], $cafe["city"], $cafe["ownerID"], $id]);
+                $stmt->execute([$cafe["cafeName"], $cafe["address"], $cafe["city"], $cafe["locationLink"] ?: null, $cafe["ownerID"], $id]);
                 header("Location: admin_cafes.php?updated=1");
             } else {
                 // CREATE
                 $stmt = $pdo->prepare(
-                    "INSERT INTO cafes (ownerID, cafeName, address, city) VALUES (?, ?, ?, ?)"
+                    "INSERT INTO cafes (ownerID, cafeName, address, city, locationLink) VALUES (?, ?, ?, ?, ?)"
                 );
-                $stmt->execute([$cafe["ownerID"], $cafe["cafeName"], $cafe["address"], $cafe["city"]]);
+                $stmt->execute([$cafe["ownerID"], $cafe["cafeName"], $cafe["address"], $cafe["city"], $cafe["locationLink"] ?: null]);
                 header("Location: admin_cafes.php?added=1");
             }
             exit;
@@ -105,6 +109,11 @@ $owners = $pdo->query("SELECT ownerID, fullName FROM owners ORDER BY fullName")-
                 <label for="city">City</label>
                 <input type="text" id="city" name="city" maxlength="200"
                        value="<?= e($cafe["city"]) ?>">
+
+                <label for="locationLink">Location link (Google Maps)</label>
+                <input type="url" id="locationLink" name="locationLink" maxlength="500"
+                       placeholder="https://maps.app.goo.gl/..."
+                       value="<?= e($cafe["locationLink"] ?? "") ?>">
 
                 <label for="ownerID">Owner</label>
                 <select id="ownerID" name="ownerID">

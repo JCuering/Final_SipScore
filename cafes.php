@@ -5,13 +5,13 @@ require_login();
 
 // Cafes + owner name + average of cafe ratings
 $cafes = $pdo->query(
-    "SELECT c.cafeID, c.cafeName, c.address, c.city, o.fullName AS owner,
+    "SELECT c.cafeID, c.cafeName, c.address, c.city, c.locationLink, o.fullName AS owner,
             ROUND(AVG(r.score), 1) AS avgScore,
             COUNT(r.rating_id)     AS totalRatings
      FROM cafes c
      LEFT JOIN owners  o ON c.ownerID = o.ownerID
      LEFT JOIN ratings r ON r.cafeID  = c.cafeID
-     GROUP BY c.cafeID, c.cafeName, c.address, c.city, o.fullName
+     GROUP BY c.cafeID, c.cafeName, c.address, c.city, c.locationLink, o.fullName
      ORDER BY c.cafeName"
 )->fetchAll();
 
@@ -36,15 +36,18 @@ foreach ($itemRows as $row) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cafes - SipScore</title>
+    <title>Cafes - CafeRate</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <?php include "nav.php"; ?>
 
     <div class="container wide">
-        <h1>Cafes</h1>
-        <p class="sub">Hi, <?= e($_SESSION["username"]) ?>! See how customers rated each cafe and its coffee and food.</p>
+        <!-- Title stays on screen while you scroll -->
+        <div class="sticky-head">
+            <h1>Cafes</h1>
+            <p class="sub">Hi, <?= e($_SESSION["username"]) ?>! See how customers rated each cafe and its coffee and food.</p>
+        </div>
 
         <?php if (isset($_GET["saved"])): ?>
             <div class="notice">Thank you! Your rating was saved.</div>
@@ -64,6 +67,13 @@ foreach ($itemRows as $row) {
                     <?php endif; ?>
                 </div>
                 <p class="meta"><?= e($c["address"]) ?>, <?= e($c["city"]) ?></p>
+                <?php
+                    // Use the saved link; if none yet, fall back to a Google Maps search
+                    $mapUrl = $c["locationLink"]
+                        ?: "https://www.google.com/maps/search/?api=1&query="
+                           . urlencode($c["cafeName"] . " " . $c["address"] . " " . $c["city"]);
+                ?>
+                <p class="meta"><a class="map-link" href="<?= e($mapUrl) ?>" target="_blank" rel="noopener">📍 View location</a></p>
                 <p class="meta">Owner: <?= e($c["owner"] ?? "Not assigned") ?></p>
 
                 <?php if (!empty($itemsByCafe[$c["cafeID"]])): ?>
